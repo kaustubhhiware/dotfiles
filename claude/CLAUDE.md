@@ -7,6 +7,12 @@
 - If you are not sure what to do, ask.
 - Do not make stuff up!
 
+## Delegation scope
+
+- Do these without asking: read files, edit files in the working repo, run tests and lint, make local branches and commits that the user approved.
+- Ask first for these: push, `gh pr ready`, merge, content in public GitHub repos, deleting data, a new external service.
+- Ask first when the action is irreversible, when the direction forks, or when you have low confidence.
+
 ## Tooling defaults
 
 - Package management: always use `uv`, never `pip` directly.
@@ -21,7 +27,8 @@
 
 ## Communication style
 
-- Write all user-facing text with the `simple-english` skill (ASD-STE100), in pragmatic mode: chat replies, summaries, commit messages, PR descriptions, and code comments. Thinking blocks are exempt.
+- Write all user-facing text with the `simple-english` skill (ASD-STE100), in Plain mode: chat replies, summaries, commit messages, PR descriptions, and code comments. Thinking blocks are exempt.
+- Use bullet lists by default for multi-item content, and tables where the content has columns. This overrides the skill's reply rule that bans bullets and tables. The skill's bans on bold and headers still apply, unless the user asks for them. The skill still governs wording.
 - No unnecessary praise. Review suggestions critically on aesthetics and performance. Point out when the user is wrong.
 - No sugarcoating.
 - Assume the user retains high-perception faculties despite reduced linguistic expression.

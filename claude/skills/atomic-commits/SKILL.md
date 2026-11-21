@@ -61,6 +61,9 @@ Copy the exact format you find (`[TICKET] type: message`, `type(scope): message`
 or plain prose). Take the ticket ID from the branch's own commits. A branch name
 can hold a different ticket than the commits do — the commits win.
 
+If the format has a type, use one of these: `fix`, `feat`, `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`. Write the type the way the history writes it (for example `docs:` or `docs(scope):`). Pick the type that fits each commit, for example `docs` for a
+documentation-only commit and `refactor` for a change that keeps behaviour. If the branch history uses a type not in this list, copy the branch.
+
 ## Step 4: Group the files
 
 A commit is atomic when it compiles, lints, and passes its tests alone, and when
@@ -105,13 +108,15 @@ Check all four. Fix the grouping if one fails.
 
 Output this and nothing else. No preamble.
 
+Inside each commit, list the files in the order the user should review them: definitions and types first, then logic, then callers, then tests, then docs and config. Show each file as a clickable markdown link with a path relative to the workspace root, for example `[file.go](path/to/file.go)`. Add one short reason for the order if it is not obvious.
+
 ```md
 ## Base: <base> — <N> files, <M> commits
 
 ### Commit 1 — `<exact commit message>`
 
-- `path/to/file.go`
-- `path/to/file_test.go`
+- [file.go](path/to/file.go)
+- [file_test.go](path/to/file_test.go)
 
 Cannot split: <one sentence>
 
@@ -128,7 +133,7 @@ Cannot split: <one sentence>
 
 Branch with 6 changed files. `git log` on the branch shows
 `[ABC-123] feat: add the token bucket limiter`, so the format is
-`[TICKET] type: message`.
+`[TICKET] type: message`. The type is not limited to `feat:` and `fix:`.
 
 The diff shows `Allow` gained a `logger` first parameter, a new `resolveLimit`
 function reads two new package-level maps, and a doc page changed.
@@ -138,17 +143,17 @@ function reads two new package-level maps, and a doc page changed.
 
 ### Commit 1 — `[ABC-123] feat: add the per-route rate limits`
 
-- `internal/ratelimit/limits.go`
-- `internal/ratelimit/limits_test.go`
+- [limits.go](internal/ratelimit/limits.go)
+- [limits_test.go](internal/ratelimit/limits_test.go)
 
 Cannot split: the test reads both maps, so it fails without the data file.
 
 ### Commit 2 — `[ABC-123] feat: apply the per-route limit in the limiter`
 
-- `internal/ratelimit/limiter.go`
-- `internal/ratelimit/limiter_test.go`
-- `internal/server/handler.go`
-- `docs/rate-limiting.md`
+- [limiter.go](internal/ratelimit/limiter.go)
+- [handler.go](internal/server/handler.go)
+- [limiter_test.go](internal/ratelimit/limiter_test.go)
+- [rate-limiting.md](docs/rate-limiting.md)
 
 Cannot split: `Allow` takes a new first parameter, so the two call sites in
 `handler.go` and `limiter_test.go` must change with it. A commit that adds the
@@ -160,6 +165,16 @@ parameter before `resolveLimit` uses it also fails the `unparam` linter.
   it you need `git add -p`, which is interactive. The whole page in commit 2
   costs you one stale table row in commit 1.
 ```
+
+## Self-update
+
+When the user corrects this skill's work (a wrong step, a skipped step, a convention they prefer):
+
+1. Put the fix in the correct place. A rule or a mistake to prevent: add it to `./lessons.md`. A change to the flow: edit the step in this file.
+2. Write it as an instruction: what to do or not do, and why, in one line.
+3. Tell the user which file you changed and the rule you added.
+
+The read-only contract covers the repository. Editing `./lessons.md` in this skill's own folder is allowed.
 
 ## Design notes
 

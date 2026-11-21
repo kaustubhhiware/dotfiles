@@ -1,6 +1,6 @@
 {
-  "default_pack": "the-big-lebowski",
-  "volume": 0.1,
+  "default_pack": "peon",
+  "volume": 0.5,
   "enabled": true,
   "desktop_notifications": true,
   "categories": {
@@ -17,39 +17,41 @@
   "silent_window_seconds": 0,
   "session_start_cooldown_seconds": 30,
   "suppress_subagent_complete": false,
+  "suppress_delegate_sessions": false,
   "no_rc": false,
   "pack_rotation": [
     "airplane",
     "anchorman_brick",
     "anchorman_burgundy",
-    "anchorman_news_team",
     "arnold",
-    "clean_chimes",
-    "dobby",
-    "futurama_bender",
-    "glados",
+    "hal_2001",
+    "japan-rail",
+    "jarvis",
     "lebowski_the_dude",
-    "openpeon-mrmeeseeks",
-    "office_space",
-    "peasant",
-    "peon",
+    "mr_meeseeks",
+    "pulp_fiction",
     "rick",
-    "sc_battlecruiser",
-    "sc_kerrigan",
-    "the-big-lebowski",
-    "zoolander_derek"
+    "rick-and-morty-clean",
+    "southpark_cartman"
   ],
   "pack_rotation_mode": "random",
   "path_rules": [],
+  "exclude_dirs": [],
+  "ide_rules": [],
   "session_ttl_days": 7,
   "use_sound_effects_device": true,
   "linux_audio_player": "",
+  "debug": false,
+  "debug_retention_days": 7,
   "headphones_only": false,
   "meeting_detect": false,
   "suppress_sound_when_tab_focused": false,
   "notification_position": "top-center",
   "notification_dismiss_seconds": 4,
+  "notification_all_screens": true,
   "notification_title_override": "",
+  "notification_title_marker": "\u25cf",
+  "notification_title_script": "",
   "project_name_map": {},
   "trainer": {
     "enabled": false,
@@ -60,13 +62,12 @@
     "reminder_interval_minutes": 20,
     "reminder_min_gap_minutes": 5
   },
-  "notification_style": "overlay",
-  "overlay_theme": "sakura",
-  "mobile_notify": {
+  "tts": {
     "enabled": false,
-    "service": "ntfy",
-    "topic": "little-carpentry-cable",
-    "server": "https://ntfy.sh",
-    "token": ""
+    "backend": "auto",
+    "voice": "default",
+    "rate": 1.0,
+    "volume": 0.5,
+    "mode": "sound-then-speak"
   }
 }

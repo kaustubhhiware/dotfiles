@@ -1,8 +1,10 @@
 {
+  "advisorModel": "opus",
   "attribution": {
     "commit": "",
     "pr": ""
   },
+  "autoMemoryEnabled": true,
   "effortLevel": "high",
   "enabledPlugins": {
     "context7@claude-plugins-official": true,
@@ -166,7 +168,12 @@
       }
     ]
   },
-  "model": "claude-sonnet-4-6",
+  "model": "sonnet",
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    }
+  },
   "permissions": {
     "allow": [
       "Bash(GIT_EDITOR=true git diff:*)",
@@ -174,12 +181,16 @@
       "Bash(GIT_EDITOR=true git status:*)",
       "Bash(cat)",
       "Bash(cd:*)",
-      "Bash(curl:*)",
       "Bash(find *)",
-      "Bash(gh pr *)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)",
       "Bash(git log:*)",
       "Bash(git rev-parse:*)",
       "Bash(go test:*)",
+      "Bash(go vet:*)",
       "Bash(ls:*)",
       "Bash(make build *)",
       "Bash(make build)",
@@ -187,7 +198,6 @@
       "Bash(make test)",
       "Bash(npm run lint)",
       "Bash(npm test)",
-      "Bash(rg:*)",
       "Bash(rg *)",
       "Bash(ruff check:*)",
       "Bash(ruff format:*)",
@@ -202,7 +212,17 @@
       "mcp__claude_ai_Notion",
       "mcp__claude_ai_Sourcegraph"
     ],
+    "ask": [
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr ready:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)"
+    ],
     "deny": [
+      "Bash(grep:*)",
+      "Bash(pip3:*)",
+      "Bash(pip:*)",
       "Bash(rm -rf:*)",
       "Bash(sudo:*)",
       "Edit(.env)",
