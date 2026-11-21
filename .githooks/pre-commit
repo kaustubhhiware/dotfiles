@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Block commits when a staged file contains a word listed in .env.
+ENV_FILE="$(git rev-parse --show-toplevel)/.env"
+SEPARATOR=","
+RG_ERROR_CODE=2
+RED="\033[31m"
+YELLOW="\033[33m"
+GREEN="\033[32m"
+RESET="\033[0m"
+[ -t 2 ] || { RED=""; YELLOW=""; GREEN=""; RESET=""; }
+
+if [ ! -f "$ENV_FILE" ]; then
+  printf "${RED}pre-commit: %s not found. Add the line BLOCKED_WORDS=word1,word2${RESET}\n" "$ENV_FILE" >&2
+  exit 1
+fi
+. "$ENV_FILE"
+if [ -z "$BLOCKED_WORDS" ]; then
+  printf "${RED}pre-commit: BLOCKED_WORDS is empty in %s${RESET}\n" "$ENV_FILE" >&2
+  exit 1
+fi
+
+args=()
+IFS="$SEPARATOR" read -ra words <<< "$BLOCKED_WORDS"
+for word in "${words[@]}"; do args+=(-e "$word"); done
+
+hits=""
+while IFS= read -r -d '' file; do
+  out=$(git show ":$file" | rg -nF --color never "${args[@]}")
+  rc=$?
+  if [ "$rc" -eq "$RG_ERROR_CODE" ]; then
+    printf "${RED}pre-commit: rg failed on %s${RESET}\n" "$file" >&2
+    exit 1
+  fi
+  [ "$rc" -eq 0 ] && hits+=$(printf "%s\n" "$out" | awk -v f="$file" -v c="$YELLOW" -v r="$RESET" '{print c f r ":" $0}')$'\n'
+done < <(git diff --cached --name-only -z --diff-filter=ACM)
+
+if [ -n "$hits" ]; then
+  printf "${RED}|> pre-commit: blocked words found in staged files:${RESET}\n" >&2
+  printf "%s" "$hits" >&2
+  printf "${RED}|> Remove them before commit, you goof${RESET}\n" >&2
+  exit 1
+fi
+printf "${GREEN}|> All Good !${RESET}\n" >&2

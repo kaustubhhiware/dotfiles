@@ -10,11 +10,32 @@ if [ ! -n "$BOSSMAN" ]; then
 fi
 
 
-# argument to only print the diff on existing common files
+# --step4/-4: only print the diff on existing common files
+# --interactive/-i: resolve each conflict in step 4 (left = local, right = repo)
 STEP4_ONLY=false
-if [[ "$1" == "--step4" || "$1" == "-4" ]]; then
-    STEP4_ONLY=true
-fi
+INTERACTIVE=false
+CLEAR_SEQ='\033[H\033[2J\033[3J' # home cursor, clear screen, clear scrollback
+RESOLVE_PROMPT="   [c]ode / [s]kip / [h]ome→repo / [r]epo→home (whole file): "
+for arg in "$@"; do
+    case "$arg" in
+        --step4|-4) STEP4_ONLY=true ;;
+        --interactive|-i) INTERACTIVE=true ;;
+    esac
+done
+
+# Left pane = local (src), right pane = repo (dest)
+resolve_conflict() {
+    local src="$1" dest="$2" choice
+    while true; do
+        read -r -p "$RESOLVE_PROMPT" choice </dev/tty
+        case "$choice" in
+            c) code --diff --wait "$src" "$dest"; return ;;
+            h) cp "$src" "$dest"; return ;;
+            r) cp "$dest" "$src"; return ;;
+            s|"") return ;;
+        esac
+    done
+}
 
 SOURCE_DIR="$HOME"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -29,6 +50,7 @@ FILES=(
     ".claude/statusline.sh:claude/statusline.sh"
     ".config/ccstatusline/settings.json:ccstatusline/settings.json"
     ".gitconfig:gitconfig"
+    "Library/Application Support/Code/User/settings.json:vscode/settings.json"
 )
 
 FOLDERS=(
@@ -177,8 +199,10 @@ echo -e "\n>> Step 4: Conflict: in Source, in Destination"
 for entry in "${PAIRS[@]}"; do
     IFS='|' read -r label src dest origin <<< "$entry"
     if [ -f "$src" ] && [ -f "$dest" ] && ! cmp -s "$src" "$dest"; then
+        $INTERACTIVE && printf '%b' "$CLEAR_SEQ"
         echo -e "\n   >> Different content: $label"
         diff -u "$dest" "$src" | grep -v -E "$BOSSMAN" | diff-so-fancy
+        $INTERACTIVE && resolve_conflict "$src" "$dest"
     fi
 done
 
