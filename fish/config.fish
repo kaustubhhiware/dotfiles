@@ -7,6 +7,11 @@ set -gx GOPATH $HOME/go
 set -gx PATH $PATH $GOPATH/bin
 fish_add_path --prepend /usr/local/bin
 
+# Python 3.12.2_1 runs into an error "no module named imp"
+export CLOUDSDK_PYTHON=python3.14
+set -x GCLOUD_DIR /opt/homebrew/share/google-cloud-sdk
+set -gx PATH $PATH $GCLOUD_DIR/bin
+. $GCLOUD_DIR/path.fish.inc
 
 set -x NVM_DIR $HOME/.nvm
 [ -s "$NVM_DIR/nvm.sh" ] && bash "$NVM_DIR/nvm.sh" # This loads nvm
@@ -24,3 +29,10 @@ abbr --add gd git diff
 fzf --fish | source
 zoxide init fish | source
 thefuck --alias | source
+
+# pnpm
+set -gx PNPM_HOME "/Users/kaustubh/Library/pnpm"
+if not string match -q -- "$PNPM_HOME/bin" $PATH
+  set -gx PATH "$PNPM_HOME/bin" $PATH
+end
+# pnpm end

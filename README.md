@@ -5,22 +5,27 @@
 ## Sync checklist
 
 ```sh
+sh scripts/prerun-check.sh # sorts files for diff ease
 sh scripts/apps-export.sh
 BOSSMAN=<redacted> sh scripts/brew-export.sh
 BOSSMAN=<redacted> ./scripts/general-sync.sh          # full sync
 BOSSMAN=<redacted> ./scripts/general-sync.sh --step4  # conflicts only (-4 also works)
+BOSSMAN=<redacted> ./scripts/general-sync.sh --step4 --interactive  # resolve each conflict (-i also works)
 ```
 
 <details>
-<summary>Few commands to keep things running</summary>
+<summary>Interactive mode guide</summary>
 
-```sh
-jq 'walk(if type == "object" then to_entries | sort_by(.key) | from_entries elif type == "array" then sort else . end)' ~/.claude/settings.json | sponge ~/.claude/settings.json
+Interactive mode clears the terminal before each diff, then asks what to do with the file:
 
-chmod +x ~/.claude/hooks/cmux-notify.sh
+- `c`: open `code --diff --wait <local> <repo>`. Local is the left pane. The repo is the right pane. Save each side you edit, then close the tab.
+- `h`: copy the whole local file to the repo.
+- `r`: copy the whole repo file to local.
+- `s` or Enter: skip.
 
-```
+Set `"diffEditor.originalEditable": true` in the VS Code user settings. Without it the left pane is read-only.
 
+`h` also copies private lines. Check the diff first. The printed diff hides `$BOSSMAN` lines. The `c` view shows every line.
 </details>
 
 ![images/Screenshot_2026-02-22_at_1.07.54 PM.png](images/Screenshot_2026-02-22_at_1.07.54 PM.png)

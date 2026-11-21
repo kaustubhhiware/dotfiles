@@ -34,11 +34,11 @@
   //     "unreadPaneRing" : true
     },
 
-    // "sidebar" : {
+    "sidebar" : {
   //     "branchLayout" : "vertical",
   //     "hideAllDetails" : false,
-  //     "openPortLinksInCmuxBrowser" : true,
-  //     "openPullRequestLinksInCmuxBrowser" : true,
+      "openPortLinksInCmuxBrowser" : false,
+      "openPullRequestLinksInCmuxBrowser" : false
   //     "showBranchDirectory" : true,
   //     "showCustomMetadata" : true,
   //     "showLog" : true,
@@ -47,7 +47,7 @@
   //     "showProgress" : true,
   //     "showPullRequests" : true,
   //     "showSSH" : true
-    // },
+    },
 
   //   "workspaceColors" : {
   //     "colors" : {
@@ -96,7 +96,7 @@
   //     ]
   //   },
 
-  //   "browser" : {
+    "browser" : {
   //     "defaultSearchEngine" : "google",
   //     "hostsToOpenInEmbeddedBrowser" : [
   // 
@@ -109,7 +109,7 @@
   //       "*.localtest.me"
   //     ],
   //     "interceptTerminalOpenCommandInCmuxBrowser" : true,
-  //     "openTerminalLinksInCmuxBrowser" : true,
+      "openTerminalLinksInCmuxBrowser" : false
   //     "reactGrabVersion" : "0.1.29",
   //     "showImportHintOnBlankTabs" : true,
   //     "showSearchSuggestions" : true,
@@ -117,7 +117,7 @@
   //     "urlsToAlwaysOpenExternally" : [
   // 
   //     ]
-  //   },
+    },
 
   //   "shortcuts" : {
   //     "bindings" : {

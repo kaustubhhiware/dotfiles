@@ -49,10 +49,10 @@
   //     "paneFlash" : true
   //   },
 
-  //   "sidebar" : {
+    "sidebar" : {
   //     "showPorts" : true,
   //     "showSSH" : true,
-  //     "openPullRequestLinksInCmuxBrowser" : true,
+      "openPullRequestLinksInCmuxBrowser" : false
   //     "showProgress" : true,
   //     "showWorkspaceDescription" : true,
   //     "branchLayout" : "vertical",
@@ -64,7 +64,7 @@
   //     "openPortLinksInCmuxBrowser" : true,
   //     "showCustomMetadata" : true,
   //     "showLog" : true
-  //   },
+    },
 
   //   "workspaceColors" : {
   //     "indicatorStyle" : "leftRail",
@@ -109,11 +109,11 @@
   //     "portRange" : 10
   //   },
 
-  //   "browser" : {
+    "browser" : {
   //     "urlsToAlwaysOpenExternally" : [
   // 
   //     ],
-  //     "openTerminalLinksInCmuxBrowser" : true,
+      "openTerminalLinksInCmuxBrowser" : false
   //     "interceptTerminalOpenCommandInCmuxBrowser" : true,
   //     "insecureHttpHostsAllowedInEmbeddedBrowser" : [
   //       "localhost",
@@ -131,7 +131,7 @@
   // 
   //     ],
   //     "defaultSearchEngine" : "google"
-  //   },
+    },
 
   //   "shortcuts" : {
   //     "bindings" : {

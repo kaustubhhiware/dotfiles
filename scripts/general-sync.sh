@@ -47,6 +47,7 @@ FOLDERS_IGNORE=(
     ".git"
     "cache"
     "marketplaces" # claude
+    "synced" # claude
 )
 
 # Can use .gitignore, but I want to omit at script level
