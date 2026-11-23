@@ -10,13 +10,17 @@ sh scripts/apps-export.sh
 BOSSMAN=<redacted> sh scripts/brew-export.sh
 BOSSMAN=<redacted> ./scripts/general-sync.sh          # full sync
 BOSSMAN=<redacted> ./scripts/general-sync.sh --step4  # conflicts only (-4 also works)
-BOSSMAN=<redacted> ./scripts/general-sync.sh --step4 --interactive  # resolve each conflict (-i also works)
 ```
 
 <details>
-<summary>Interactive mode guide</summary>
+<summary>Prompt guide</summary>
 
-Interactive mode clears the terminal before each diff, then asks what to do with the file:
+The sync is interactive. It asks before each step:
+
+- Step 3: for each file that exists only in the repo, the script shows it with `bat`. Then it asks `Copy to source? (Y/N)`. `Y` copies the file to local. `N` skips it.
+- Step 4: asks `Proceed to step 4? (Y/N)`. `N` exits the script.
+
+Step 4 clears the terminal before each diff, then asks what to do with the file:
 
 - `c`: open `code --diff --wait <local> <repo>`. Local is the left pane. The repo is the right pane. Save each side you edit, then close the tab.
 - `h`: copy the whole local file to the repo.

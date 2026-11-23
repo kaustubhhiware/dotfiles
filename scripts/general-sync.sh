@@ -10,16 +10,15 @@ if [ ! -n "$BOSSMAN" ]; then
 fi
 
 
-# --step4/-4: only print the diff on existing common files
-# --interactive/-i: resolve each conflict in step 4 (left = local, right = repo)
+# --step4/-4: skip steps 1-3, run only step 4
 STEP4_ONLY=false
-INTERACTIVE=false
 CLEAR_SEQ='\033[H\033[2J\033[3J' # home cursor, clear screen, clear scrollback
 RESOLVE_PROMPT="   [c]ode / [s]kip / [h]ome→repo / [r]epo→home (whole file): "
+STEP4_PROMPT="Start step 4? (Y/N): "
+STEP3_PROMPT="   Copy to source? (Y/N): "
 for arg in "$@"; do
     case "$arg" in
         --step4|-4) STEP4_ONLY=true ;;
-        --interactive|-i) INTERACTIVE=true ;;
     esac
 done
 
@@ -190,19 +189,37 @@ for entry in "${PAIRS[@]}"; do
     IFS='|' read -r label src dest origin <<< "$entry"
     if [ ! -f "$src" ] && [ -f "$dest" ]; then
         echo "   Consider copying: $label"
+        bat --paging=never "$dest"
+        while true; do
+            read -r -p "$STEP3_PROMPT" copy </dev/tty
+            case "$copy" in
+                y|Y) mkdir -p "$(dirname "$src")"; cp "$dest" "$src"; break ;;
+                n|N) break ;;
+            esac
+        done
     fi
 done
 
 fi # end !STEP4_ONLY
 
+if ! $STEP4_ONLY; then
+    while true; do
+        read -r -p "$STEP4_PROMPT" proceed </dev/tty
+        case "$proceed" in
+            y|Y) break ;;
+            n|N) exit 0 ;;
+        esac
+    done
+fi
+
 echo -e "\n>> Step 4: Conflict: in Source, in Destination"
 for entry in "${PAIRS[@]}"; do
     IFS='|' read -r label src dest origin <<< "$entry"
     if [ -f "$src" ] && [ -f "$dest" ] && ! cmp -s "$src" "$dest"; then
-        $INTERACTIVE && printf '%b' "$CLEAR_SEQ"
+        printf '%b' "$CLEAR_SEQ"
         echo -e "\n   >> Different content: $label"
         diff -u "$dest" "$src" | grep -v -E "$BOSSMAN" | diff-so-fancy
-        $INTERACTIVE && resolve_conflict "$src" "$dest"
+        resolve_conflict "$src" "$dest"
     fi
 done
 
