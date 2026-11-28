@@ -1,6 +1,6 @@
 ---
 name: commute
-description: "INVOKE WHEN: User runs /commute with days and start times, for example `/commute Wed 10, next Thu 11:30, 19 10`. COVERS: Creating one 50-minute Google Calendar commute event per entry. The title is the emoji 🚂 and the color is Graphite. DO NOT INVOKE FOR: Other calendar events or events with attendees."
+description: "INVOKE WHEN: User asks to create commute calendar events for given days and start times, or runs /commute, for example `/commute Wed 10, next Thu 11:30, 19 10`. COVERS: Creating one 50-minute Google Calendar commute event per entry. The title is the emoji 🚂 and the color is Graphite. DO NOT INVOKE FOR: Other calendar events or events with attendees."
 ---
 
 Create one Google Calendar commute event for each entry in the arguments:

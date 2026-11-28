@@ -1,10 +1,9 @@
 ---
 name: improve-skill
 description: |
-  INVOKE WHEN: User runs /improve-skill with a skill name, for example `/improve-skill /review`.
+  INVOKE WHEN: User asks to improve or fix a named skill based on how it behaved in this session, or runs /improve-skill, for example `/improve-skill /review`.
   COVERS: Reads the current session, finds mistakes and corrections that involved that skill, proposes the edits to the skill in one AskUserQuestion call, and applies the edits the user accepts.
   DO NOT INVOKE FOR: Creating a new skill, auditing a skill without a session, editing a plugin skill, or editing CLAUDE.md.
-disable-model-invocation: true
 ---
 
 # Improve a skill from the current session

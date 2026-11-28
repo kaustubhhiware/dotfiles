@@ -173,7 +173,7 @@
   "diffEditor.hideUnchangedRegions.enabled": true,
   "diffEditor.ignoreTrimWhitespace": true,
   "diffEditor.originalEditable": true,
-  "diffEditor.renderSideBySide": true,
+  "diffEditor.renderSideBySide": false,
   "diffEditor.useInlineViewWhenSpaceIsLimited": false,
   "docker.extension.dockerEngineAvailabilityPrompt": false,
   "docker.extension.enableComposeLanguageServer": false,
@@ -320,6 +320,7 @@
   "terminal.integrated.gpuAcceleration": "off",
   "terminal.integrated.mouseWheelScrollSensitivity": 3,
   "window.zoomLevel": 2,
+  "workbench.browser.openLocalhostLinks": false,
   "workbench.colorCustomizations": {
     "activityBar.activeBorder": "#64FFDA",
     "activityBarBadge.background": "#64FFDA",

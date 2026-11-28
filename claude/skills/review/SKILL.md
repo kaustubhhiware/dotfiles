@@ -1,9 +1,8 @@
 ---
 name: review
 description: |
-  INVOKE WHEN: User runs /review with a GitHub PR link, for example `/review https://github.com/org/repo/pull/123 should_clone=true`.
+  INVOKE WHEN: User asks to review a GitHub PR, or runs /review with a PR link, for example `/review https://github.com/org/repo/pull/123 should_clone=true`.
   COVERS: Read-only code review of one PR. Finds problems that the PR introduced or touched, ranks older problems lower, and suggests fixes as diffs.
-disable-model-invocation: true
 model: sonnet
 ---
 

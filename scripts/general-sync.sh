@@ -16,6 +16,10 @@ CLEAR_SEQ='\033[H\033[2J\033[3J' # home cursor, clear screen, clear scrollback
 RESOLVE_PROMPT="   [c]ode / [s]kip / [h]ome→repo / [r]epo→home (whole file): "
 STEP4_PROMPT="Start step 4? (Y/N): "
 STEP3_PROMPT="   Copy to source? (Y/N): "
+SKILL_PROMPT="   Add to SKILLS_ALLOW? (Y/N, N = never ask again): "
+SKILL_PREVIEW_LINES=15
+DENY_KEY="SKILLS_DENY" # comma-separated list, stored in the repo .env file
+DENY_SEP=","
 for arg in "$@"; do
     case "$arg" in
         --step4|-4) STEP4_ONLY=true ;;
@@ -38,7 +42,9 @@ resolve_conflict() {
 
 SOURCE_DIR="$HOME"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_PATH="$SCRIPT_DIR/$(basename "$0")"
 DEST_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+ENV_FILE="$DEST_DIR/.env"
 
 # "src_rel:dest_rel"
 FILES=(
@@ -46,6 +52,7 @@ FILES=(
     ".claude/colored-usage.sh:claude/colored-usage.sh"
     ".claude/keybindings.json:claude/keybindings.json"
     ".claude/settings.json:claude/settings.json"
+    ".claude/skills/.claude-plugin/marketplace.json:claude/skills/.claude-plugin/marketplace.json"
     ".claude/statusline.sh:claude/statusline.sh"
     ".config/ccstatusline/settings.json:ccstatusline/settings.json"
     ".gitconfig:gitconfig"
@@ -55,7 +62,6 @@ FILES=(
 FOLDERS=(
     ".claude/hooks:claude/hooks"
     ".claude/plugins:claude/plugins"
-    ".claude/skills:claude/skills"
     ".config/bat:bat"
     ".config/fastfetch:fastfetch"
     ".config/fish:fish"
@@ -63,6 +69,70 @@ FOLDERS=(
     ".config/cmux:cmux"
     ".config/raycast/scripts:raycast/scripts"
 )
+
+# Only these skills are synced. Private skills live in the dotclaude repo.
+SKILLS_SRC=".claude/skills"
+SKILLS_DEST="claude/skills"
+SKILLS_ALLOW=(
+    "atomic-commits"
+    "coding-principles"
+    "commute"
+    "compushup"
+    "describe-pr"
+    "design-taste-frontend"
+    "frontend-design"
+    "frontend-slides"
+    "fullstack-guardian"
+    "golang-pro"
+    "improve-skill"
+    "python-pro"
+    "react-expert"
+    "remember"
+    "review"
+    "simple-english"
+    "the-fool"
+    "tra"
+    "ui-implement"
+)
+for skill in "${SKILLS_ALLOW[@]}"; do
+    FOLDERS+=("$SKILLS_SRC/$skill:$SKILLS_DEST/$skill")
+done
+
+SKILLS_DENY=()
+[ -f "$ENV_FILE" ] && IFS="$DENY_SEP" read -ra SKILLS_DENY <<< "$(rg -N -o "^$DENY_KEY=(.*)$" -r '$1' "$ENV_FILE")"
+
+# Rewrites the DENY_KEY line in the .env file with the full SKILLS_DENY list.
+deny_skill() {
+    local tmp
+    tmp="$(mktemp)"
+    SKILLS_DENY+=("$1")
+    { [ -f "$ENV_FILE" ] && rg -v "^$DENY_KEY=" "$ENV_FILE"; echo "$DENY_KEY=$(IFS="$DENY_SEP"; echo "${SKILLS_DENY[*]}")"; } > "$tmp"
+    cat "$tmp" > "$ENV_FILE"
+    rm "$tmp"
+}
+
+# Perl -i swaps the file, so the running bash keeps reading the old copy.
+if ! $STEP4_ONLY; then
+    echo -e "\n>> Step 0: Skills in Source, not in SKILLS_ALLOW or SKILLS_DENY"
+    for dir in "$SOURCE_DIR/$SKILLS_SRC"/*/; do
+        [ -d "$dir" ] || continue
+        skill="$(basename "$dir")"
+        [[ " ${SKILLS_ALLOW[*]} ${SKILLS_DENY[*]} " == *" $skill "* ]] && continue
+        echo "   Consider adding: $skill"
+        [ -f "$dir/SKILL.md" ] && bat --paging=never --line-range=":$SKILL_PREVIEW_LINES" "$dir/SKILL.md"
+        while true; do
+            read -r -p "$SKILL_PROMPT" add </dev/tty
+            case "$add" in
+                y|Y)
+                    SKILL="$skill" perl -i -pe 'if (/^SKILLS_ALLOW=\(/) { $in = 1 } elsif ($in && /^\)/) { print "    \"$ENV{SKILL}\"\n"; $in = 0 }' "$SCRIPT_PATH"
+                    SKILLS_ALLOW+=("$skill")
+                    FOLDERS+=("$SKILLS_SRC/$skill:$SKILLS_DEST/$skill")
+                    break ;;
+                n|N) deny_skill "$skill"; break ;;
+            esac
+        done
+    done
+fi
 
 FOLDERS_IGNORE=(
     ".git"
@@ -84,6 +154,7 @@ IGNORE_FILES=(
     "installed_plugins.json"
     "project-memory.json"
     "blocklist.json"
+    "plugin-directory-cache-v2.json"
     # peon
     ".sound.pid"
     ".state.json"

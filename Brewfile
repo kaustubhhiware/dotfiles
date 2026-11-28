@@ -3,6 +3,7 @@ brew "automake"
 brew "bat"
 brew "btop"
 brew "buf"
+brew "bun"
 brew "ccusage"
 brew "clang-format"
 brew "cmake"
@@ -41,7 +42,7 @@ brew "glib"
 brew "gnupg"
 brew "gnupg@1.4"
 brew "go"
-brew "go@1.21"
+brew "go@1.26"
 brew "gobject-introspection"
 brew "golangci-lint"
 brew "grip"
@@ -65,6 +66,7 @@ brew "kustomize"
 brew "leptonica"
 brew "libarchive"
 brew "libksba"
+brew "libtiff"
 brew "libtool"
 brew "libyaml"
 brew "lolcat"
@@ -112,8 +114,10 @@ brew "tig"
 brew "tree"
 brew "unbound"
 brew "uv"
+brew "webp"
 brew "wget"
 brew "yq"
+brew "yt-dlp"
 brew "zlib"
 brew "zoxide"
 cask "1password-cli"
@@ -135,6 +139,7 @@ cask "gcloud-cli"
 cask "ghostty"
 cask "google-chrome"
 cask "iterm2"
+cask "kitlangton/tap/scrawl", trusted: true
 cask "notion"
 cask "pgadmin4"
 cask "post-haste"
@@ -173,17 +178,23 @@ npm "gatsby-cli"
 npm "gtop"
 npm "typescript"
 tap "aquaproj/aqua", trusted: true
+tap "cue-lang/tap", trusted: { formulae: ["cue"] }
 tap "cue-lang/tap", trusted: true
 tap "datadog-labs/pack"
+tap "derailed/k9s", trusted: { formulae: ["k9s"] }
 tap "derailed/k9s", trusted: true
 tap "felixkratz/formulae"
 tap "felixkratz/formulae", trusted: true
 tap "hashicorp/tap"
 tap "homebrew/services"
 tap "khanhas/tap", trusted: true
+tap "kitlangton/tap"
+tap "ktr0731/evans", trusted: { formulae: ["evans"] }
 tap "ktr0731/evans", trusted: true
 tap "manaflow-ai/cmux", trusted: true
 tap "mongodb/brew", trusted: true
+tap "oven-sh/bun"
+tap "peonping/tap", "https://github.com/PeonPing/homebrew-tap"
 tap "peonping/tap", trusted: true
 tap "theboredteam/boring-notch", "https://github.com/TheBoredTeam/homebrew-boring-notch", trusted: true
 vscode "aaron-bond.better-comments"

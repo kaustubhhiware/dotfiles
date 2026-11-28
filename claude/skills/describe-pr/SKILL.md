@@ -132,7 +132,23 @@ Simplified Technical English still governs the wording. Include:
 5. Order to review files, as a numbered list.
 6. Any points to note for the review, as a bullet list.
 
-## Step 7: Apply
+## Step 7: Add the screenshots section
+
+Do this step when the user asks for screenshots, or when the template has a
+screenshots section. Otherwise skip it.
+
+1. Decide which screens show the change. Take the screenshots and save them in a
+   local directory. Do not upload them. Do not open a GitHub issue or commit the
+   images to upload them. The user uploads them.
+2. Put the section at the very top of the body, above the first template section.
+3. Write one `<details><summary>` block per screenshot. The summary is a heading
+   that names the screen. Inside the block, write the local file path between
+   `<kbd>` and `</kbd>` tags, as a placeholder for the image.
+4. Tell the user which file goes in which block, with the directory path.
+5. When the user says the images are uploaded, replace each `<kbd>` path with
+   the uploaded image.
+
+## Step 8: Apply
 
 Write the body to a file, then apply it. Never pass a long body inline.
 
@@ -140,15 +156,19 @@ Write the body to a file, then apply it. Never pass a long body inline.
 gh pr edit <number> --body-file <scratchpad>/pr-<number>-body.md
 ```
 
-## Step 8: Verify
+## Step 9: Verify
 
-Check all four, then report the PR URL.
+Check all of these, then report the PR URL.
 
 1. `gh pr view --json body -q .body` matches the file you wrote.
 2. Every section of the template is present, with its original heading text.
 3. What and why use bullets (or one short sentence for a simple change), with
    tables only where the content has columns, and no sub-headings.
 4. The `<details>` block is present, and the `</details>` tag closes it.
+5. The body matches the pushed diff. Run `git diff --stat "origin/$base...HEAD"`
+   after the latest push. Every changed area has a bullet, and no bullet
+   describes a change that is not in the diff. Run this check on every update,
+   because a body written before a later push is stale.
 
 ## Worked example
 
@@ -236,5 +256,5 @@ When the user corrects this skill's work (a wrong step, a skipped step, a conven
 
 ## Design notes
 
-- Gate 4: step 8 is the verification pass, with four objective checks.
+- Gate 4: step 9 is the verification pass, with five objective checks.
 - Gate 5 N/A — single-phase, but it chains to `simple-english` at step 5.

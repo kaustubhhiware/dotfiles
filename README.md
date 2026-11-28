@@ -17,6 +17,7 @@ BOSSMAN=<redacted> ./scripts/general-sync.sh --step4  # conflicts only (-4 also 
 
 The sync is interactive. It asks before each step:
 
+- Step 0: for each skill in `~/.claude/skills` that is not in `SKILLS_ALLOW`, the script shows the top of its `SKILL.md` with `bat`. Then it asks `Add to SKILLS_ALLOW? (Y/N)`. `Y` adds the skill to the array in the script and syncs it in this run. `N` adds the skill to `SKILLS_DENY` in the `.env` file of the repo, and the script never asks about it again. Remove the name from that line to get the question back. Step 0 does not run with `--step4`.
 - Step 3: for each file that exists only in the repo, the script shows it with `bat`. Then it asks `Copy to source? (Y/N)`. `Y` copies the file to local. `N` skips it.
 - Step 4: asks `Proceed to step 4? (Y/N)`. `N` exits the script.
 
