@@ -1,6 +1,6 @@
 ---
 name: tra
-description: Use only when user explicitly invokes /tra. Never infer or auto-load. Translates text between English and Japanese bidirectionally.
+description: INVOKE WHEN: User asks to translate text between English and Japanese, or runs /tra. COVERS: Translates text between English and Japanese bidirectionally. Acts as a translation engine only.
 ---
 
 # Translation (EN ↔ JP)

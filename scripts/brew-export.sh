@@ -1,15 +1,17 @@
 #!/bin/bash
 
-sort -o Brewfile Brewfile
-
 # BOSSMAN is system variable, containing packages installed for BOSSMAN
 # These packages will be ignored in diff.
 # Don't commit them to a public repo, or else BOSSMAN comes knocking.
 
 TEMP_BREWFILE="tmp_brewfile"
 SORTED_CURRENT="sorted_brewfile"
+COMMENT_PATTERN='^#'
 
-brew bundle dump --file="$TEMP_BREWFILE"
+sed -i '' "/$COMMENT_PATTERN/d" Brewfile
+sort -o Brewfile Brewfile
+
+brew bundle dump --no-describe --file="$TEMP_BREWFILE"
 
 if [ ! -f "Brewfile" ]; then
     echo "No existing Brewfile found"

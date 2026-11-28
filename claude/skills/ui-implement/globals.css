@@ -1,0 +1,51 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  /* Fonts */
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  /* Surfaces */
+  --bg-page:        #f8fafc;
+  --bg-surface:     #ffffff;
+  --bg-subtle:      #f1f5f9;
+
+  /* Borders. Decorative only. A border that marks a control (input, button) uses --text-muted. */
+  --border:         #e2e8f0;
+  --border-subtle:  #f1f5f9;
+  --border-strong:  #cbd5e1;
+
+  /* Text. Each value is at least 7:1 (WCAG AAA) on --bg-page, --bg-surface, and --bg-subtle. */
+  --text-muted:     #44546a;
+  --text:           #3b4a5f;
+  --text-dim:       #334155;
+  --text-strong:    #1e293b;
+  --text-heading:   #0f172a;
+
+  /* Accent (primary actions). At least 7:1 as text on every surface and as a background for white text. */
+  --accent:         #1e40af;
+  --accent-hover:   #1e3a8a;
+
+  /* Success. At least 7:1 on --success-bg and on every surface. */
+  --success-bg:     #ecfdf5;
+  --success-fg:     #065f46;
+
+  /* Warning. At least 7:1 on --warning-bg and on every surface. */
+  --warning-bg:     #fffbeb;
+  --warning-border: #fde68a;
+  --warning-fg:     #78350f;
+
+  /* Error. At least 7:1 on --error-bg and on every surface. */
+  --error-bg:       #fef2f2;
+  --error-fg:       #991b1b;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-strong);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
