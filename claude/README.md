@@ -13,6 +13,58 @@ Needs [ccstatusline](https://github.com/sirmalloc/ccstatusline).
 
 ![../images/claude.png](../images/claude.png)
 
+## Skill self-learning
+
+The script [scripts/skill-learn.py](scripts/skill-learn.py) learns from my corrections and proposes updates to skills. It has three commands:
+
+- `learn`: Reads new session transcripts. Finds my corrections for each skill. Writes them as pending lessons.
+- `fold`: Merges the lessons of a skill into its `SKILL.md`. It writes a proposed rewrite and does not apply it.
+- `review`: Shows each proposal. It changes a skill only after I approve.
+
+A skill takes part if its folder has both `SKILL.md` and `lessons.md`. The script calls `claude -p` and needs `uv`. The `rich` library installs on the first run.
+
+### Start the schedule
+
+Two launchd files in [launchd/](launchd/) run the script. Copy them to `~/Library/LaunchAgents/`. The sync script does this copy for the repo and the local machine.
+
+| File | Command | Time |
+| --- | --- | --- |
+| `com.kaustubh.skill-learn.learn.plist` | `learn` | Every day at 21:00 |
+| `com.kaustubh.skill-learn.fold.plist` | `fold` | Every Monday at 16:00 |
+
+The files do nothing until you load them. Run these commands once:
+
+```sh
+launchctl load ~/Library/LaunchAgents/com.kaustubh.skill-learn.learn.plist
+launchctl load ~/Library/LaunchAgents/com.kaustubh.skill-learn.fold.plist
+```
+
+To make sure that the schedule is active, run `launchctl list | rg skill-learn`. Both labels must show. To stop the schedule, run `launchctl unload` with the same paths.
+
+### Trigger it by hand
+
+Run a scheduled job now:
+
+```sh
+launchctl start com.kaustubh.skill-learn.learn
+launchctl start com.kaustubh.skill-learn.fold
+```
+
+Run the script in a terminal:
+
+```sh
+~/.claude/scripts/skill-learn.py learn
+~/.claude/scripts/skill-learn.py fold
+~/.claude/scripts/skill-learn.py review
+```
+
+If the first form fails, use `uv run --script ~/.claude/scripts/skill-learn.py review`. `review` is interactive and makes no model call. The scheduled runs write their logs to `~/.claude/skill-learn/learn.log` and `fold.log`.
+
+### References
+
+- [memory-management-for-coding-agents](https://github.com/kaustubhhiware/memory-management-for-coding-agents)
+- [Knowledge factory, on the LangChain blog](https://www.langchain.com/blog/knowledge-factory)
+
 ## Skills list
 
 - [atomic-commits](skills/atomic-commits/): Splits the changes of a branch into commits that build alone.

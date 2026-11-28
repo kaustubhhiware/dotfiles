@@ -52,6 +52,9 @@ FILES=(
     ".claude/colored-usage.sh:claude/colored-usage.sh"
     ".claude/keybindings.json:claude/keybindings.json"
     ".claude/settings.json:claude/settings.json"
+    ".claude/scripts/skill-learn.py:claude/scripts/skill-learn.py"
+    "Library/LaunchAgents/com.kaustubh.skill-learn.learn.plist:claude/launchd/com.kaustubh.skill-learn.learn.plist"
+    "Library/LaunchAgents/com.kaustubh.skill-learn.fold.plist:claude/launchd/com.kaustubh.skill-learn.fold.plist"
     ".claude/skills/.claude-plugin/marketplace.json:claude/skills/.claude-plugin/marketplace.json"
     ".claude/statusline.sh:claude/statusline.sh"
     ".config/ccstatusline/settings.json:ccstatusline/settings.json"
@@ -139,6 +142,7 @@ FOLDERS_IGNORE=(
     "cache"
     "marketplaces" # claude
     "synced" # claude
+    "__pycache__"
 )
 
 # Can use .gitignore, but I want to omit at script level
