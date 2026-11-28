@@ -13,6 +13,8 @@ compatibility: claude-code cursor codex gemini-cli opencode
 Fill the repository's PR template with a short what and why, add a collapsible
 block of review notes for an AI reviewer, and apply the body to the open PR.
 
+Before you start, read `./lessons.md` in this skill's folder and follow its rules. If a step or a command in this skill is wrong or out of date, run `~/.claude/scripts/skill-learn.py flag describe-pr "<what was wrong>" "<suggested fix>"`. A scheduled job reads these flags.
+
 ## Requirements
 
 | Tool | Need | Source | If it is missing |

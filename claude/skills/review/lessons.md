@@ -1,5 +1,5 @@
 # review lessons
 
-Rules learned from user corrections. Format: `- <Do / Do not> <what>. Why: <one line>.`
+Rules learned from user corrections. Read before every run. Format: `- <Do / Do not> <what>. Why: <one line>.`
 - Do not report a fix as should-fix or blocking unless a guideline, doc, or repo precedent backs it, or you have shown the PR needs it. Cite that source in the finding, and say plainly when none exists. Why: the user asked where the doc suggested a fix, then asked whether it was required. The fix had no precedent and was withdrawn.
 - Before you report a finding, check that the PR itself needs the fix. Check the real timing and flow, and the scope of the change. Do not list speculative hardening or optional follow-up work in other repos as findings. This also applies to nits: do not report a nit that needs the LLM, the data, or the caller to misbehave in a rare way. Drop it, or merge it into one line. Why: the user had to ask for two findings to be re-checked, and both were dropped as not required for the PR. The user then ruled that the rule applies to nits too. Two such nits were filed in the PR #2153 review.

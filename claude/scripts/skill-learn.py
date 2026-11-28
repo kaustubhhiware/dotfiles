@@ -5,9 +5,10 @@
 # ///
 """Learn from user corrections in Claude Code transcripts and propose skill updates.
 
-learn   Scan new transcripts, extract corrections per skill, write PENDING lessons.
+learn   Scan new transcripts and agent flags, extract corrections per skill, write PENDING lessons.
 fold    Merge lessons.md into SKILL.md per skill, write PROPOSED rewrites.
 review  Approve or reject pending lessons and proposed rewrites. Only this command edits skills.
+flag    Queue a report that a skill step is wrong or out of date. `learn` reads the queue.
 
 Opt-in: a skill takes part only if its folder has both SKILL.md and lessons.md.
 """
@@ -18,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from rich.console import Console
@@ -32,6 +34,14 @@ WORK_DIR = BASE_DIR / "work"
 LESSONS_PENDING_DIR = BASE_DIR / "proposals" / "lessons"
 FOLD_PENDING_DIR = BASE_DIR / "proposals" / "fold"
 STATE_FILE = BASE_DIR / "state.json"
+FLAGS_FILE = BASE_DIR / "flags.jsonl"
+FLAG_USAGE = 'usage: skill-learn.py flag <skill> "<what was wrong>" ["<suggested fix>"]'
+FLAG_TIME_FORMAT = "%Y-%m-%dT%H:%M:%S"
+MAX_FLAG_CHARS = 500
+ROLE_TOOL_ERROR = "tool_error"
+MAX_TOOL_ERROR_CHARS = 300
+MAX_TOOL_LABEL_CHARS = 80
+USER_REJECT_PREFIX = "The user doesn't want to proceed"
 EXCLUDED_PROJECT_MARKER = "skill-learn"
 MODEL = "sonnet"
 CLAUDE_TIMEOUT_S = 600
@@ -64,7 +74,8 @@ The skill is "{skill}". The excerpt starts where the skill was invoked.
 Return ONLY JSON: {{"lessons": ["- Do not ... Why: ...", ...]}}. Return {{"lessons": []}} when unsure.
 
 Rules:
-- A lesson needs an explicit user correction or a stated user preference about how THIS skill works or what it outputs.
+- A lesson needs an explicit user correction, a stated user preference, or a [flag] line (an agent report that a step of THIS skill is wrong or out of date) about how THIS skill works or what it outputs.
+- A [tool_error] line is evidence only. It is a lesson only when it shows that a step, command, or name in the skill is wrong or out of date.
 - A rejected tool call, a change of plan, or a task-specific fact is NOT a lesson.
 - One line per lesson. Format: "- <Do / Do not> <what>. Why: <one line>."
 - Skip anything already covered by the skill text, the existing lessons, or the pending lessons below.
@@ -151,9 +162,29 @@ def message_text(content, limit):
     return text.strip()[:limit]
 
 
+def tool_label(block):
+    command = (block.get("input") or {}).get("command", "")
+    return f"{block.get('name')} {command}"[:MAX_TOOL_LABEL_CHARS].strip()
+
+
+def tool_error_events(content, labels):
+    """Return events for failed tool calls. A call that the user rejected is not a failure."""
+    if not isinstance(content, list):
+        return []
+    events = []
+    for b in content:
+        if b.get("type") != "tool_result" or not b.get("is_error"):
+            continue
+        text = message_text(b.get("content", ""), MAX_TOOL_ERROR_CHARS)
+        if text and not text.startswith(USER_REJECT_PREFIX):
+            events.append((ROLE_TOOL_ERROR, f"{labels.get(b.get('tool_use_id'), 'tool')} -> {text}", None))
+    return events
+
+
 def load_events(path):
     """Return a list of (role, text, skill_or_None) for one transcript."""
     events = []
+    labels = {}
     for raw in path.read_text(errors="replace").splitlines():
         try:
             d = json.loads(raw)
@@ -164,6 +195,7 @@ def load_events(path):
             continue
         content = msg.get("content")
         if d["type"] == "user":
+            events.extend(tool_error_events(content, labels))
             text = message_text(content, MAX_USER_CHARS)
             if not text or text.startswith(SKIP_USER_PREFIXES):
                 continue
@@ -172,7 +204,10 @@ def load_events(path):
         else:
             if isinstance(content, list):
                 for b in content:
-                    if b.get("type") == "tool_use" and b.get("name") == "Skill":
+                    if b.get("type") != "tool_use":
+                        continue
+                    labels[b.get("id")] = tool_label(b)
+                    if b.get("name") == "Skill":
                         events.append(("assistant", "[invoked skill]", b.get("input", {}).get("skill")))
             text = message_text(content, MAX_ASSISTANT_CHARS)
             if text:
@@ -204,6 +239,48 @@ def load_state():
         return {"processed": {}}
 
 
+def load_flags(skills):
+    """Return (raw_line, flag) for each queued flag that names a skill in `skills`."""
+    try:
+        lines = FLAGS_FILE.read_text().splitlines()
+    except OSError:
+        return []
+    flags = []
+    for line in lines:
+        try:
+            flag = json.loads(line)
+        except ValueError:
+            continue
+        if flag.get("skill") in skills and flag.get("note"):
+            flags.append((line, flag))
+    return flags
+
+
+def flag_text(flag):
+    fix = f" Suggested fix: {flag['fix']}" if flag.get("fix") else ""
+    return f"[flag] {flag['note']}{fix}\n\n"
+
+
+def drop_flags(consumed):
+    """Remove consumed lines only, so a flag that arrived during the run stays queued."""
+    if not consumed:
+        return
+    kept = [line for line in FLAGS_FILE.read_text().splitlines() if line not in consumed]
+    FLAGS_FILE.write_text("".join(f"{line}\n" for line in kept))
+
+
+def cmd_flag(args):
+    skills = opted_in_skills()
+    if len(args) not in (2, 3) or args[0] not in skills:
+        sys.exit(f"{FLAG_USAGE}\nskills: {', '.join(skills)}")
+    flag = {"ts": time.strftime(FLAG_TIME_FORMAT), "skill": args[0], "note": args[1][:MAX_FLAG_CHARS],
+            "fix": args[2][:MAX_FLAG_CHARS] if len(args) == 3 else ""}
+    BASE_DIR.mkdir(parents=True, exist_ok=True)
+    with FLAGS_FILE.open("a") as f:
+        f.write(json.dumps(flag) + "\n")
+    log(f"flagged {args[0]}")
+
+
 def cmd_learn():
     skills = opted_in_skills()
     state = load_state()
@@ -217,7 +294,13 @@ def cmd_learn():
             excerpts.setdefault(skill, []).append(text)
         if i % 100 == 0:
             log(f"scanned {i}/{len(files)}")
+    flags = load_flags(skills)
+    log(f"{len(flags)} queued flag(s)")
+    for skill in {f["skill"] for _, f in flags}:
+        # Flags go first, so the length cut at the end of the prompt never drops them.
+        excerpts[skill] = [flag_text(f) for _, f in flags if f["skill"] == skill] + excerpts.get(skill, [])
     failed = False
+    answered = set()
     for skill, parts in excerpts.items():
         pending_file = LESSONS_PENDING_DIR / f"{skill}.md"
         pending = lesson_lines(pending_file.read_text()) if pending_file.exists() else []
@@ -230,11 +313,13 @@ def cmd_learn():
             log(f"learn failed for {skill}: {e}", STYLE_WARN)
             failed = True
             continue
+        answered.add(skill)
         new = [x.strip() for x in result.get("lessons", []) if x.strip().startswith(LESSON_PREFIX)]
         new = [x for x in new if x not in pending and x not in existing and not TICKET_ID_RE.search(x)]
         if new:
             pending_file.write_text("\n".join(pending + new) + "\n")
             log(f"{skill}: {len(new)} pending lesson(s)")
+    drop_flags({line for line, f in flags if f["skill"] in answered})
     if not failed:
         state["processed"].update({str(p): p.stat().st_mtime for p in files})
         BASE_DIR.mkdir(parents=True, exist_ok=True)
@@ -333,11 +418,17 @@ def cmd_review():
 
 
 COMMANDS = {"learn": cmd_learn, "fold": cmd_fold, "review": cmd_review}
+FLAG_COMMAND = "flag"
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:
-        sys.exit(f"usage: skill-learn.py {{{'|'.join(COMMANDS)}}}")
+    command, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    if command == FLAG_COMMAND:
+        run = lambda: cmd_flag(args)
+    elif command in COMMANDS and not args:
+        run = COMMANDS[command]
+    else:
+        sys.exit(f"usage: skill-learn.py {{{'|'.join([*COMMANDS, FLAG_COMMAND])}}}\n{FLAG_USAGE}")
     try:
-        COMMANDS[sys.argv[1]]()
+        run()
     except (EOFError, KeyboardInterrupt):
         log("\nStopped.", STYLE_DIM)

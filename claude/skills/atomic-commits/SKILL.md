@@ -13,6 +13,8 @@ compatibility: claude-code cursor codex gemini-cli opencode
 Group the changes on this branch into commits where each commit builds and passes
 tests alone.
 
+Before you start, read `./lessons.md` in this skill's folder and follow its rules. If a step or a command in this skill is wrong or out of date, run `~/.claude/scripts/skill-learn.py flag atomic-commits "<what was wrong>" "<suggested fix>"`. A scheduled job reads these flags.
+
 ## Read-only contract
 
 Run **read** git commands only: `log`, `diff`, `status`, `show`, `rev-parse`,

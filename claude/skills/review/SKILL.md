@@ -10,6 +10,8 @@ model: sonnet
 
 Review a GitHub PR. This is a review only.
 
+Before you start, read `./lessons.md` in this skill's folder and follow its rules. If a step or a command in this skill is wrong or out of date, run `~/.claude/scripts/skill-learn.py flag review "<what was wrong>" "<suggested fix>"`. A scheduled job reads these flags.
+
 ## Rules
 
 - Never edit, create, or delete files in the repository under review. The only allowed change is the `gh pr checkout` in Step 2 when `should_clone=true`.

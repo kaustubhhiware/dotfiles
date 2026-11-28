@@ -17,11 +17,12 @@ Needs [ccstatusline](https://github.com/sirmalloc/ccstatusline).
 
 The script [scripts/skill-learn.py](scripts/skill-learn.py) learns from my corrections and proposes updates to skills. It has three commands:
 
-- `learn`: Reads new session transcripts. Finds my corrections for each skill. Writes them as pending lessons.
+- `learn`: Reads new session transcripts and the queued flags. Finds my corrections for each skill, and the tool errors that show a wrong step. Writes them as pending lessons.
 - `fold`: Merges the lessons of a skill into its `SKILL.md`. It writes a proposed rewrite and does not apply it.
 - `review`: Shows each proposal. It changes a skill only after I approve.
+- `flag`: Queues a report that a step of a skill is wrong or out of date. The skill runs it, and `learn` reads the queue.
 
-A skill takes part if its folder has both `SKILL.md` and `lessons.md`. The script calls `claude -p` and needs `uv`. The `rich` library installs on the first run.
+A skill takes part if its folder has both `SKILL.md` and `lessons.md`. The skill reads `lessons.md` at the start of each run. The script calls `claude -p` and needs `uv`. The `rich` library installs on the first run.
 
 ### Start the schedule
 
@@ -56,6 +57,7 @@ Run the script in a terminal:
 ~/.claude/scripts/skill-learn.py learn
 ~/.claude/scripts/skill-learn.py fold
 ~/.claude/scripts/skill-learn.py review
+~/.claude/scripts/skill-learn.py flag <skill> "<what was wrong>" "<suggested fix>"
 ```
 
 If the first form fails, use `uv run --script ~/.claude/scripts/skill-learn.py review`. `review` is interactive and makes no model call. The scheduled runs write their logs to `~/.claude/skill-learn/learn.log` and `fold.log`.
