@@ -105,11 +105,16 @@ Rules for these two fields:
 - No sub-headings inside either field.
 - **What** states what the diff does. Name the function or the file that carries
   the change.
-- **Why** states the reason the change is needed. Do not repeat the what.
+- **Why** states the reason the change is needed. Do not repeat the what. Write a why for every PR, including a one-line PR ("Reorg", "Same as above", or a link to the alert).
+- Link every related PR by number, and say which one merges first. A PR that must wait states its gate ("do not merge before ...").
+- A prod PR in a dev and prod pair says "identical to the dev PR" or lists the differences.
+- A temporary change states when it ends ("revert when X ends, on <date>").
+- State what was verified and what was not (tested in dev, QA done, a CI failure that the PR does not cause). Put evidence in the body: a screenshot, a dashboard link, a chat link for a decision, or a collapsed block with the real command and its output.
+- Never invent a ticket key, a link, or a result. When there is no ticket, use the ticket prefix of the project with `000` (for example `ABC-000`) and say so in the body.
 
 ## Step 6: Write the review notes
 
-Append this block after the last template section, in this exact shape:
+Append this block after the last template section, in this exact shape. Skip the block when the repository template or rules forbid it.
 
 ```
 <details>
@@ -171,6 +176,7 @@ Check all of these, then report the PR URL.
    after the latest push. Every changed area has a bullet, and no bullet
    describes a change that is not in the diff. Run this check on every update,
    because a body written before a later push is stale.
+6. Every related PR is linked by number, and the merge order and every gate are written in the body.
 
 ## Worked example
 

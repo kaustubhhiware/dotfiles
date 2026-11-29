@@ -116,6 +116,19 @@ Common AI code smells to remove:
 
 Review workflow: Check your diff against main and ask "Would a human have written this?" If code looks defensive, verbose, or out of place—it's probably AI slop. Remove it.
 
+## 7. Habits From Past PRs
+
+**Repository rules win when they differ.**
+
+- A workaround comment names the cause and the library version. A temporary measure gets a visible TODO that states when to remove it.
+- Every lint suppression has its reason on the same line.
+- Repeated values become named constants.
+- Extract a function when a branch is hard to test.
+- Prefer standard library helpers over custom ones (`slices.Contains`, `maps.Copy`, `min`, range over an integer).
+- Lower noisy logs to debug. An expected state is a warning, not an error.
+- Never hand-edit generated files. Re-run the generator.
+- Never make up a number for a limit or a scale. Cite the evidence that sets it, or use a named constant and let the owner set the value.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

@@ -66,6 +66,11 @@ can hold a different ticket than the commits do — the commits win.
 If the format has a type, use one of these: `fix`, `feat`, `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`. Write the type the way the history writes it (for example `docs:` or `docs(scope):`). Pick the type that fits each commit, for example `docs` for a
 documentation-only commit and `refactor` for a change that keeps behaviour. If the branch history uses a type not in this list, copy the branch.
 
+- The repository's own commit rule comes first. If the repository has none and the history shows no type, put a type prefix after the ticket key.
+- If there is no ticket, use the ticket prefix of the project with `000` (for example `ABC-000`), the same as the PR.
+- Write a specific headline. Do not write "lint fix" or "address comments".
+- Split by change type: logic, generated output (see the exception in Step 4), mechanical changes, and docs. Do not cap the number of commits.
+
 ## Step 4: Group the files
 
 A commit is atomic when it compiles, lints, and passes its tests alone, and when
@@ -88,6 +93,8 @@ one sentence states its purpose.
 - Documentation.
 - Independent fixes in unrelated packages.
 - A refactor that keeps every signature.
+
+**One exception: large generated output.** When a repository command produces large, purely mechanical output (for example hydrated manifests) and the repository checks that output only on the PR head, put the output in its own commit right after the source commit. Use a plain headline such as `Hydrate YAML manifests`. Do not use this exception for generated code that the source commit needs to build. State the cost in Notes: the source commit alone has stale output.
 
 Order the commits so each one builds on the one before it. Put a data or
 constants commit before the commit that reads it.

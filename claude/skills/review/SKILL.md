@@ -112,6 +112,8 @@ Check with `git blame` or `git diff <base>...HEAD` (when the PR branch is checke
 
 Before you write the answer, review each finding again. Keep only noteworthy findings. Drop a nit if no guideline backs it and it does not affect correctness or readability.
 
+Do not report the ticket number in the PR title, body, or commits (also a placeholder one), or the draft or ready state of the PR. Still check the rest of the PR title (for example its format and whether it says what the PR does). Why: the user ruled that ticket number and draft state are not even nits.
+
 Two checks for every kept finding:
 
 - **Line numbers come from the file, not from the diff.** Resolve each `path:line` against the file at the PR head (`git show <ref>:<path> | rg -n <text>`, `gh api`, or the checkout). Line offsets in the diff output are wrong for the file.
