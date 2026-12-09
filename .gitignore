@@ -1,2 +1,7 @@
 .DS_Store
 .env
+claude/skills/describe-pr/drafts/*
+claude/skills/.trash/*
+__pycache__/*
+**/__pycache__
+plugins/up-to-date-pins.json

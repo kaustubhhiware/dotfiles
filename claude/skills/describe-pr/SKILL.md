@@ -3,6 +3,7 @@ name: describe-pr
 description: |
   INVOKE WHEN: User asks to write or update the pull request description for the current branch, or runs /describe-pr.
   COVERS: Reading the repository PR template, filling its what and why fields in Simplified Technical English, adding a collapsible AI review-notes block, and applying the body with gh pr edit.
+  Learns from the user's edits of the body by itself, through the nightly skill-learn job.
   DO NOT INVOKE FOR: Opening a new PR, reviewing the code of a PR, replying to review comments, or writing commit messages.
 license: MIT
 compatibility: claude-code cursor codex gemini-cli opencode
@@ -59,15 +60,19 @@ If there is no template, use `## WHAT` and `## WHY`.
 ## Step 3: Keep what the user already filled
 
 ```bash
-gh pr view --json body -q .body
+gh pr view --json body -q .body > <scratchpad>/pr-<number>-before.md
 ```
+
+Keep this file. Step 8 needs it.
 
 Carry over a filled ticket link, a ticked checkbox, and a `Refs` list. Never
 blank a field the user filled. Fill an obvious placeholder (`ABC-000`,
 `TICKET-123`) from the branch's commits.
 
-If the current body holds real content that maps to no template section, ask
-before you overwrite it.
+Never overwrite the current body blindly. Merge the new what, why, and review
+notes into it, and keep every line the user added, including sections that are
+not in the template. If the current body holds content that you cannot place,
+show it to the user and ask before you overwrite it.
 
 ## Step 4: Read the diff the PR contains
 
@@ -110,7 +115,7 @@ Rules for these two fields:
 - A prod PR in a dev and prod pair says "identical to the dev PR" or lists the differences.
 - A temporary change states when it ends ("revert when X ends, on <date>").
 - State what was verified and what was not (tested in dev, QA done, a CI failure that the PR does not cause). Put evidence in the body: a screenshot, a dashboard link, a chat link for a decision, or a collapsed block with the real command and its output.
-- Never invent a ticket key, a link, or a result. When there is no ticket, use the ticket prefix of the project with `000` (for example `ABC-000`) and say so in the body.
+- Never invent a ticket key, a link, or a result. When there is no ticket, use the ticket prefix of the project with `000` (for example `ABC-000`). Do not explain the placeholder anywhere in the body.
 
 ## Step 6: Write the review notes
 
@@ -157,11 +162,21 @@ screenshots section. Otherwise skip it.
 
 ## Step 8: Apply
 
+Before every apply, including a small update after a new push, fetch the live body again with `gh pr view --json body -q .body`. Diff it against the last body you applied. When they differ, start from the live body and merge your changes into it. Never reuse a body file from earlier in the session, because the user may have edited the body on GitHub in between.
+
 Write the body to a file, then apply it. Never pass a long body inline.
 
 ```bash
 gh pr edit <number> --body-file <scratchpad>/pr-<number>-body.md
 ```
+
+If `gh pr edit` succeeds, save the body that you applied. Run it once per apply, not before the edit. The user may edit the body on GitHub, and the saved copy is the only record of what this skill wrote.
+
+```bash
+python3 -I ~/.claude/skills/describe-pr/scripts/drafts.py record "$(gh repo view --json nameWithOwner -q .nameWithOwner)" <number> <scratchpad>/pr-<number>-body.md <scratchpad>/pr-<number>-before.md
+```
+
+If the command fails, tell the user. The nightly learning job cannot learn from this PR without the record.
 
 ## Step 9: Verify
 
@@ -253,6 +268,18 @@ Open question for the reviewer:
   too low, the route refuses valid requests as soon as this merges.
 </details>
 ```
+
+## Step 10: Learn from the user's edits (automatic)
+
+The user can edit the body on GitHub after this skill applies it. The nightly `skill-learn.py learn` job (launchd, 21:00) reads those edits by itself. No command is needed, and this skill does nothing in this step.
+
+1. The job runs `scripts/drafts.py due`. It lists the saved PRs that are merged or closed at least 2 hours ago and whose body the user changed. A PR that is still open, or that the user left unchanged, produces no lesson.
+2. The script cuts the `<details>` review notes block from every body before it compares. The skill regenerates that block, and the user does not edit it.
+3. The record also keeps each pair of the draft and the body that the user left before a later run of this skill. So an edit that the user made between two runs is learned too.
+4. The job gives each change to the lesson extractor as a `[draft-edit]` block: `PR BODY EDITED`, with the removed lines and the kept lines under the heading where they sit. The extractor does not guess why the user changed something.
+5. New lessons wait as PENDING proposals. They reach `./lessons.md` only after the user accepts them with `skill-learn.py review`.
+6. To run it now instead of at night: `uv run --script ~/.claude/scripts/skill-learn.py learn`.
+7. Do not write lessons from the saved records by hand. Only add a lesson by hand when the user corrects this skill in the conversation (see "Self-update").
 
 ## Self-update
 

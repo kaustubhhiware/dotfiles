@@ -59,8 +59,8 @@
 ## Skills
 
 - Load `design-taste-frontend` skill before frontend/UI tasks.
-- Load `writing-style` skill before writing blog posts.
-- Load `simple-english` skill before writing docs, notes, READMEs, runbooks, implementation plans, or specs. For technical documents it takes precedence over `writing-style`; `writing-style` owns blog voice.
+- Load `writing-style` skill (the KLAUStubh `writing-and-docs` skill) before writing any longer-form text: Notion docs, design docs, RFCs, proposals, status updates, reports, notes, READMEs, runbooks, specs, and implementation plans. It loads `simple-english` itself and states the order of precedence.
+- For the short-form text in the Communication style rule above, load `simple-english` on its own.
 - Load `slides-preferences` alongside `frontend-slides` when building or modifying presentations.
 - When user asks about impeccable skills, share this cheatsheet: https://impeccable.style/cheatsheet
 

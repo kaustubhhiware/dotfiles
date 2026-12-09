@@ -129,6 +129,19 @@ Review workflow: Check your diff against main and ask "Would a human have writte
 - Never hand-edit generated files. Re-run the generator.
 - Never make up a number for a limit or a scale. Cite the evidence that sets it, or use a named constant and let the owner set the value.
 
+## 8. Debugging
+
+**Reproduce first. Change one thing at a time. Label what is still a guess.**
+
+- Reproduce the failure before you change code. Write down the command or the test that shows it. Section 4 already asks for this: "Fix the bug" means write a test that reproduces it.
+- For a crash, add extensive logging to identify which code lines are and aren't executing.
+- Read the error text and the stack. Don't guess the cause from the symptom.
+- Change one thing at a time, and re-run the reproduction after each change.
+- Remove debug logging before you hand over the diff, or say in the output that it stays and why.
+- Label a hypothesis as a hypothesis. Keep it separate from the confirmed cause.
+
+Only the logging rule comes from Kaustubh's own practice. The rest is a generic default, so a repository convention or a correction from Kaustubh overrides it.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

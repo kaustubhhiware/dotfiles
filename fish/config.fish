@@ -4,13 +4,12 @@ set -g theme_date_timezone (readlink /etc/localtime | string replace '/var/db/ti
 set -g theme_date_format "+%a %d %B %Y %l:%M %p"
 
 set -gx GOPATH $HOME/go
-set -gx PATH $PATH $GOPATH/bin
+fish_add_path --global --append $GOPATH/bin
 fish_add_path --prepend /usr/local/bin
 
 # Python 3.12.2_1 runs into an error "no module named imp"
 export CLOUDSDK_PYTHON=python3.14
-set -x GCLOUD_DIR /opt/homebrew/share/google-cloud-sdk
-set -gx PATH $PATH $GCLOUD_DIR/bin
+set -x GCLOUD_DIR $HOME/Documents/google-cloud-sdk
 . $GCLOUD_DIR/path.fish.inc
 
 set -x NVM_DIR $HOME/.nvm

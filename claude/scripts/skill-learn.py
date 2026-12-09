@@ -35,6 +35,7 @@ LESSONS_PENDING_DIR = BASE_DIR / "proposals" / "lessons"
 FOLD_PENDING_DIR = BASE_DIR / "proposals" / "fold"
 STATE_FILE = BASE_DIR / "state.json"
 FLAGS_FILE = BASE_DIR / "flags.jsonl"
+DRAFTS_SCRIPT = "scripts/drafts.py"
 FLAG_USAGE = 'usage: skill-learn.py flag <skill> "<what was wrong>" ["<suggested fix>"]'
 FLAG_TIME_FORMAT = "%Y-%m-%dT%H:%M:%S"
 MAX_FLAG_CHARS = 500
@@ -76,6 +77,7 @@ Return ONLY JSON: {{"lessons": ["- Do not ... Why: ...", ...]}}. Return {{"lesso
 Rules:
 - A lesson needs an explicit user correction, a stated user preference, or a [flag] line (an agent report that a step of THIS skill is wrong or out of date) about how THIS skill works or what it outputs.
 - A [tool_error] line is evidence only. It is a lesson only when it shows that a step, command, or name in the skill is wrong or out of date.
+- A [draft-edit] block shows drafts that the skill wrote and what the user did with them: EDITED (the text the user submitted instead), DELETED (the user removed it), ADDED BY THE USER (a finding the draft missed), REVIEW BODY EDITED (the overall comment of the review, which the user rewrote), or PR BODY EDITED (a pull request description that the skill wrote: a line that starts with "-" is the skill text, a line that starts with "+" is what the user kept, under the heading where it sits). A ticked checkbox, a ticket key, a link, or an image that the user added to a PR body is a task fact, not a lesson. A clear change in label, wording, tone, length or content is a correction. Do not guess why the user changed something: when no reason is visible, say only what changed in the Why part. When two edits of the same kind point in opposite ways, write no lesson for them. UNCHANGED is not a correction.
 - A rejected tool call, a change of plan, or a task-specific fact is NOT a lesson.
 - One line per lesson. Format: "- <Do / Do not> <what>. Why: <one line>."
 - Skip anything already covered by the skill text, the existing lessons, or the pending lessons below.
@@ -256,6 +258,31 @@ def load_flags(skills):
     return flags
 
 
+def load_draft_edits(skills):
+    """Return {skill: [{"file", "text"}]} for skills that save drafts and have submitted reviews with edits."""
+    env = {**os.environ, "PATH": f"{Path.home()}/.local/bin:/opt/homebrew/bin:{os.environ.get('PATH', '')}"}
+    edits = {}
+    for skill in skills:
+        script = SKILLS_DIR / skill / DRAFTS_SCRIPT
+        if not script.exists():
+            continue
+        out = subprocess.run([sys.executable, "-I", str(script), "due"], capture_output=True, text=True, env=env)
+        try:
+            entries = json.loads(out.stdout)
+        except ValueError:
+            log(f"{skill}: draft check failed: {out.stderr.strip()[:200]}", STYLE_WARN)
+            continue
+        if entries:
+            edits[skill] = entries
+    return edits
+
+
+def mark_drafts_processed(skill, entries):
+    script = SKILLS_DIR / skill / DRAFTS_SCRIPT
+    for entry in entries:
+        subprocess.run([sys.executable, "-I", str(script), "mark-processed", entry["file"]], capture_output=True)
+
+
 def flag_text(flag):
     fix = f" Suggested fix: {flag['fix']}" if flag.get("fix") else ""
     return f"[flag] {flag['note']}{fix}\n\n"
@@ -296,6 +323,10 @@ def cmd_learn():
             log(f"scanned {i}/{len(files)}")
     flags = load_flags(skills)
     log(f"{len(flags)} queued flag(s)")
+    draft_edits = load_draft_edits(skills)
+    log(f"{sum(len(v) for v in draft_edits.values())} submitted review(s) with edited drafts")
+    for skill, entries in draft_edits.items():
+        excerpts[skill] = [f"[draft-edit] {e['text']}\n\n" for e in entries] + excerpts.get(skill, [])
     for skill in {f["skill"] for _, f in flags}:
         # Flags go first, so the length cut at the end of the prompt never drops them.
         excerpts[skill] = [flag_text(f) for _, f in flags if f["skill"] == skill] + excerpts.get(skill, [])
@@ -314,6 +345,7 @@ def cmd_learn():
             failed = True
             continue
         answered.add(skill)
+        mark_drafts_processed(skill, draft_edits.get(skill, []))
         new = [x.strip() for x in result.get("lessons", []) if x.strip().startswith(LESSON_PREFIX)]
         new = [x for x in new if x not in pending and x not in existing and not TICKET_ID_RE.search(x)]
         if new:
